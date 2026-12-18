@@ -5,9 +5,8 @@ import '@/plugins/element-ui'
 import '@/plugins/clipboard'
 import '@/plugins/base64'
 import '@/plugins/axios'
-import '@/plugins/device'
-import '@/plugins/particles'
 
+import './assets/css/base.css'
 import './assets/css/light.min.css'
 import './assets/css/dark.min.css'
 import '@/icons' // icon

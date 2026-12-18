@@ -1,0 +1,57 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.42857143;
+  color: #333;
+  background-color: #fff;
+}
+
+.light-mode #canvas-show {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.light-mode #canvas.gradient {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, #3e23ff, #2dafe6, #ff2362, #ff8000, #ff00ff);
+  background-size: 400% 400%;
+  animation: gradient-shift 18s ease infinite;
+}
+
+.dark-mode #canvas-show,
+.dark-mode #canvas {
+  display: none !important;
+}
+
+@keyframes gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light-mode #canvas.gradient {
+    animation: none;
+  }
+}

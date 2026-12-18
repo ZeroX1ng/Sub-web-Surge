@@ -83,7 +83,7 @@
                       <el-input v-model="form.devid" placeholder="用于设置QuantumultX的远程设备ID" />
                     </el-form-item>
                     <el-form-item label="更新间隔:">
-                      <el-input v-model="form.interval" placeholder="返用于设置托管配置更新间隔，单位为天" />
+                      <el-input v-model="form.interval" placeholder="用于设置托管配置更新间隔，单位为天" />
                     </el-form-item>
                     <el-form-item label="订阅命名:">
                       <el-input
@@ -180,7 +180,6 @@
                     slot="append"
                     v-clipboard:copy="customSubUrl"
                     v-clipboard:success="onCopy"
-                    ref="copy-btn"
                     icon="el-icon-document-copy"
                     >复制
                   </el-button>
@@ -196,7 +195,6 @@
                     slot="append"
                     v-clipboard:copy="customShortSubUrl"
                     v-clipboard:success="onCopy"
-                    ref="copy-btn"
                     icon="el-icon-document-copy"
                     >复制
                   </el-button>
@@ -207,7 +205,7 @@
                   style="width: 120px"
                   type="danger"
                   @click="makeUrl"
-                  :disabled="form.sourceSubUrl.length === 0 || btnBoolean"
+                  :disabled="form.sourceSubUrl.trim().length === 0"
                   >生成订阅链接
                 </el-button>
                 <el-button
@@ -228,12 +226,7 @@
                   :loading="loading2"
                   >自定义配置
                 </el-button>
-                <el-button
-                  style="width: 120px"
-                  type="danger"
-                  @click="resetConfig"
-                  icon="el-icon-refresh"
-                  :loading="loading2"
+                <el-button style="width: 120px" type="danger" @click="resetConfig" icon="el-icon-refresh"
                   >重置配置
                 </el-button>
                 <el-button
@@ -431,7 +424,7 @@
   </div>
 </template>
 <script>
-import Announcement from '@/components/SvgIcon/Announcement.vue'
+import Announcement from '@/components/Announcement.vue'
 import { options } from '@/config/options'
 import {
   configScriptBackend,
@@ -444,7 +437,14 @@ import {
   scriptConfigSample,
   shortUrlBackend
 } from '@/config/env'
-import { buildSubPostData, buildSubUrl } from '@/utils/subconverter'
+import {
+  buildSubPostData,
+  buildSubUrl,
+  createDefaultForm,
+  isDirectSubUrl,
+  normalizeBackendUrl,
+  parseSubUrl
+} from '@/utils/subconverter'
 export default {
   components: {
     Announcement // 增加：注册组件
@@ -453,50 +453,9 @@ export default {
     return {
       backendVersion: '',
       activeName: 'first',
-      // 是否为 PC 端
-      isPC: true,
-      btnBoolean: false,
+      centerDialogVisible: false,
       options,
-      form: {
-        sourceSubUrl: '',
-        clientType: '',
-        customBackend: process.env.VUE_APP_SUBCONVERTER_DEFAULT_BACKEND || 'https://url.v1.mk',
-        shortType: 'https://v1.mk/short',
-        remoteConfig:
-          'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_NoAuto.ini',
-        excludeRemarks: '',
-        includeRemarks: '',
-        filename: '',
-        rename: '',
-        devid: '',
-        interval: '',
-        diyua: '',
-        emoji: true,
-        nodeList: false,
-        extraset: false,
-        tls13: false,
-        udp: false,
-        xudp: false,
-        tfo: false,
-        sort: false,
-        expand: true,
-        scv: false,
-        fdn: false,
-        appendType: false,
-        insert: false, // 是否插入默认订阅的节点，对应配置项 insert_url
-        new_name: true, // 是否使用 Clash 新字段
-        tpl: {
-          surge: {
-            doh: false // dns 查询是否使用 DoH
-          },
-          clash: {
-            doh: false
-          },
-          singbox: {
-            ipv6: false
-          }
-        }
-      },
+      form: createDefaultForm({ defaultBackend }),
       loading1: false,
       loading2: false,
       loading3: false,
@@ -528,47 +487,50 @@ export default {
   },
   created() {
     document.title = '在线订阅转换工具'
-    this.isPC = this.$getOS().isPc
   },
   mounted() {
-    this.loadLocalConfig() // 新增：挂载时第一时间加载本地配置
+    this.loadLocalConfig() // 挂载时第一时间加载本地配置及 URL backend 参数
     this.form.clientType = this.form.clientType || 'clash' // 防止覆盖为空
     this.getBackendVersion()
     this.anhei()
-    let lightMedia = window.matchMedia('(prefers-color-scheme: light)')
-    let darkMedia = window.matchMedia('(prefers-color-scheme: dark)')
+    this.lightMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null
+    this.darkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
     this.themeCallback = (e) => {
       if (e.matches) {
         this.anhei()
       }
     }
-    if (typeof darkMedia.addEventListener === 'function' || typeof lightMedia.addEventListener === 'function') {
-      lightMedia.addEventListener('change', this.themeCallback)
-      darkMedia.addEventListener('change', this.themeCallback)
-    } //监听系统主题，自动切换
+    if (this.lightMedia && typeof this.lightMedia.addEventListener === 'function') {
+      this.lightMedia.addEventListener('change', this.themeCallback)
+    }
+    if (this.darkMedia && typeof this.darkMedia.addEventListener === 'function') {
+      this.darkMedia.addEventListener('change', this.themeCallback)
+    } // 监听系统主题，自动切换
   },
   beforeDestroy() {
-    let lightMedia = window.matchMedia('(prefers-color-scheme: light)')
-    let darkMedia = window.matchMedia('(prefers-color-scheme: dark)')
-    if (typeof darkMedia.removeEventListener === 'function' || typeof lightMedia.removeEventListener === 'function') {
-      lightMedia.removeEventListener('change', this.themeCallback)
-      darkMedia.removeEventListener('change', this.themeCallback)
+    if (this.saveTimer) {
+      clearTimeout(this.saveTimer)
+    }
+    if (this.versionAbortController) {
+      this.versionAbortController.abort()
+    }
+    if (this.lightMedia && typeof this.lightMedia.removeEventListener === 'function') {
+      this.lightMedia.removeEventListener('change', this.themeCallback)
+    }
+    if (this.darkMedia && typeof this.darkMedia.removeEventListener === 'function') {
+      this.darkMedia.removeEventListener('change', this.themeCallback)
     }
   },
   methods: {
     selectChanged() {
       this.getBackendVersion()
     },
-    getUrlParam() {
-      let query = window.location.search.substring(1)
-      let vars = query.split('&')
-      for (let i = 0; i < vars.length; i++) {
-        var pair = vars[i].split('=')
-        if (pair[0] == 'backend') {
-          return decodeURIComponent(pair[1])
-        }
-      }
-      return ''
+    getUrlParam(key = 'backend') {
+      return new URLSearchParams(window.location.search).get(key) || ''
+    },
+    applyTheme(theme) {
+      document.body.classList.remove('light-mode', 'dark-mode')
+      document.body.classList.add(theme)
     },
     resetConfig() {
       this.$confirm('确定要清除本地记忆的配置并恢复默认状态吗？', '提示', {
@@ -588,40 +550,37 @@ export default {
       const lightMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)')
       const darkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)')
 
-      if (getLocalTheme) {
-        document.body.className = getLocalTheme
+      if (getLocalTheme === 'light-mode' || getLocalTheme === 'dark-mode') {
+        this.applyTheme(getLocalTheme)
       } else {
         const currentHour = new Date().getHours()
-        if (currentHour >= 19 || currentHour < 7) {
-          document.body.className = 'dark-mode'
-        } else {
-          document.body.className = 'light-mode'
-        }
+        let nextTheme = currentHour >= 19 || currentHour < 7 ? 'dark-mode' : 'light-mode'
 
         if (lightMode && lightMode.matches) {
-          document.body.className = 'light-mode'
+          nextTheme = 'light-mode'
         }
         if (darkMode && darkMode.matches) {
-          document.body.className = 'dark-mode'
+          nextTheme = 'dark-mode'
         }
+        this.applyTheme(nextTheme)
       }
     },
     change() {
-      const currentTheme = document.body.className
-      const newTheme = currentTheme === 'light-mode' ? 'dark-mode' : 'light-mode'
-      document.body.className = newTheme
+      const isLight = document.body.classList.contains('light-mode')
+      const newTheme = isLight ? 'dark-mode' : 'light-mode'
+      this.applyTheme(newTheme)
       window.localStorage.setItem('localTheme', newTheme)
     },
     onCopy() {
       this.$message.success('已复制')
     },
     goToProject() {
-      window.open(project)
+      window.open(project, '_blank', 'noopener,noreferrer')
     },
     gotoBasicVideo() {
       const basicVideoLink = process.env.VUE_APP_BASIC_VIDEO
       if (basicVideoLink) {
-        window.open(basicVideoLink)
+        window.open(basicVideoLink, '_blank', 'noopener,noreferrer')
       } else {
         this.$message.warning('基础视频教程链接未配置')
       }
@@ -629,13 +588,13 @@ export default {
     gotoAdvancedVideo() {
       const advancedVideoLink = process.env.VUE_APP_ADVANCED_VIDEO
       if (advancedVideoLink) {
-        window.open(advancedVideoLink)
+        window.open(advancedVideoLink, '_blank', 'noopener,noreferrer')
       } else {
         this.$message.warning('进阶视频教程链接未配置')
       }
     },
     toolsDown() {
-      window.open(downld)
+      window.open(downld, '_blank', 'noopener,noreferrer')
     },
     makeUrl() {
       const result = buildSubUrl(this.form, { defaultBackend })
@@ -697,24 +656,24 @@ export default {
         })
     },
     analyzeUrl() {
-      if (this.loadConfig.indexOf('target') !== -1) {
-        return this.loadConfig
-      } else {
-        this.loading3 = true
-        return (async () => {
-          try {
-            let response = await fetch(this.loadConfig, {
-              method: 'GET',
-              redirect: 'follow'
-            })
-            return response.url
-          } catch (e) {
-            this.$message.error('解析短链接失败，请检查短链接服务端是否配置跨域：' + e)
-          } finally {
-            this.loading3 = false
-          }
-        })()
+      if (isDirectSubUrl(this.loadConfig)) {
+        return this.loadConfig.trim()
       }
+      this.loading3 = true
+      return (async () => {
+        try {
+          let response = await fetch(this.loadConfig.trim(), {
+            method: 'GET',
+            redirect: 'follow'
+          })
+          return response.url
+        } catch (e) {
+          this.$message.error('解析短链接失败，请检查短链接服务端是否配置跨域：' + e)
+          return ''
+        } finally {
+          this.loading3 = false
+        }
+      })()
     },
     confirmLoadConfig() {
       if (this.loadConfig.trim() === '' || !this.loadConfig.trim().includes('http')) {
@@ -722,102 +681,15 @@ export default {
         return false
       }
       ;(async () => {
-        let url
+        const resolvedUrl = await this.analyzeUrl()
+        if (!resolvedUrl) {
+          return
+        }
         try {
-          url = new URL(await this.analyzeUrl())
+          this.form = parseSubUrl(resolvedUrl, { defaultBackend })
         } catch (error) {
           this.$message.error('请输入正确的订阅地址!')
           return
-        }
-        this.form.customBackend = url.origin
-        let param = new URLSearchParams(url.search)
-        if (param.get('target')) {
-          let target = param.get('target')
-          if (target === 'surge' && param.get('ver')) {
-            // 类型为surge,有ver
-            this.form.clientType = target + '&ver=' + param.get('ver')
-          } else if (target === 'surge') {
-            //类型为surge,没有ver
-            this.form.clientType = target + '&ver=4'
-          } else {
-            //类型为其他
-            this.form.clientType = target
-          }
-        }
-        if (param.get('url')) {
-          this.form.sourceSubUrl = param.get('url')
-        }
-        if (param.get('insert')) {
-          this.form.insert = param.get('insert') === 'true'
-        }
-        if (param.get('config')) {
-          this.form.remoteConfig = param.get('config')
-        }
-        if (param.get('exclude')) {
-          this.form.excludeRemarks = param.get('exclude')
-        }
-        if (param.get('include')) {
-          this.form.includeRemarks = param.get('include')
-        }
-        if (param.get('filename')) {
-          this.form.filename = param.get('filename')
-        }
-        if (param.get('rename')) {
-          this.form.rename = param.get('rename')
-        }
-        if (param.get('interval')) {
-          this.form.interval = Math.ceil(param.get('interval') / 86400)
-        }
-        if (param.get('dev_id')) {
-          this.form.devid = param.get('dev_id')
-        }
-        if (param.get('append_type')) {
-          this.form.appendType = param.get('append_type') === 'true'
-        }
-        if (param.get('tls13')) {
-          this.form.tls13 = param.get('tls13')
-        }
-        if (param.get('xudp')) {
-          this.form.xudp = param.get('xudp') === 'true'
-        }
-        if (param.get('sort')) {
-          this.form.sort = param.get('sort') === 'true'
-        }
-        if (param.get('emoji')) {
-          this.form.emoji = param.get('emoji') === 'true'
-        }
-        if (param.get('list')) {
-          this.form.nodeList = param.get('list') === 'true'
-        }
-        if (param.get('udp')) {
-          this.form.udp = param.get('udp') === 'true'
-        }
-        if (param.get('tfo')) {
-          this.form.tfo = param.get('tfo') === 'true'
-        }
-        if (param.get('expand')) {
-          this.form.expand = param.get('expand') === 'true'
-        }
-        if (param.get('scv')) {
-          this.form.scv = param.get('scv') === 'true'
-        }
-        if (param.get('fdn')) {
-          this.form.fdn = param.get('fdn') === 'true'
-        }
-        if (param.get('surge.doh')) {
-          this.form.tpl.surge.doh = param.get('surge.doh') === 'true'
-        }
-        if (param.get('clash.doh')) {
-          this.form.tpl.clash.doh = param.get('clash.doh') === 'true'
-        }
-        if (param.get('new_name')) {
-          this.form.new_name = param.get('new_name') === 'true'
-        }
-        if (param.get('singbox.ipv6')) {
-          this.form.tpl.singbox.ipv6 = param.get('singbox.ipv6') === '1'
-        }
-        if (param.get('diyua')) {
-          this.form.diyua = param.get('diyua')
         }
         this.dialogLoadConfigVisible = false
         this.$message.success('长/短链接已成功解析为订阅信息')
@@ -845,7 +717,6 @@ export default {
             this.customSubUrl = res.data.data
             this.$copyText(res.data.data)
             this.dialogUploadConfigVisible = false
-            this.btnBoolean = true
           } else {
             this.$message.error('自定义JS上传失败: ' + res.data.msg)
           }
@@ -858,14 +729,23 @@ export default {
         })
     },
     getBackendVersion() {
+      const backend = normalizeBackendUrl(this.form.customBackend || defaultBackend)
+      if (!backend) {
+        return
+      }
+      if (this.versionAbortController) {
+        this.versionAbortController.abort()
+      }
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+      this.versionAbortController = controller
+
       this.$axios
-        .get(this.form.customBackend + '/version')
+        .get(backend + '/version', controller ? { signal: controller.signal } : undefined)
         .then((res) => {
           this.backendVersion = res.data.replace(/backend\n$/gm, '')
           this.backendVersion = this.backendVersion.replace('subconverter', 'SubConverter')
-          let a =
-            this.form.customBackend.indexOf('api.v1.mk') !== -1 || this.form.customBackend.indexOf('url.v1.mk') !== -1
-          let b = this.form.customBackend.indexOf('127.0.0.1') !== -1
+          let a = backend.indexOf('api.v1.mk') !== -1 || backend.indexOf('url.v1.mk') !== -1
+          let b = backend.indexOf('127.0.0.1') !== -1
           a
             ? this.$message.success(
                 `${this.backendVersion}` +
@@ -875,19 +755,23 @@ export default {
             ? this.$message.success(`${this.backendVersion}` + '本地局域网自建版后端')
             : this.$message.success(`${this.backendVersion}` + '官方原版后端不支持vless/hysteria订阅转换')
         })
-        .catch(() => {
+        .catch((error) => {
+          if (
+            error &&
+            (error.code === 'ERR_CANCELED' || error.name === 'CanceledError' || error.name === 'AbortError')
+          ) {
+            return
+          }
           this.$message.error('请求SubConverter版本号返回数据失败，该后端不可用！')
         })
     },
-    // 新增：加载本地存储的表单配置
+    // 加载本地存储的表单配置，并应用 URL 参数中的 backend
     loadLocalConfig() {
       const localConfig = window.localStorage.getItem('subconverter_form_config')
       if (localConfig) {
         try {
           const parsed = JSON.parse(localConfig)
 
-          // 对于简单的深层结构，可以手写合并，或者引入 lodash/merge
-          // 这里给出一个轻量级的手动安全赋值方式：
           Object.keys(parsed).forEach((key) => {
             if (typeof parsed[key] === 'object' && parsed[key] !== null && !Array.isArray(parsed[key])) {
               this.form[key] = { ...this.form[key], ...parsed[key] }
@@ -903,15 +787,17 @@ export default {
               singbox: { ...this.form.tpl.singbox, ...(parsed.tpl.singbox || {}) }
             }
           }
-
-          const urlBackend = this.getUrlParam()
-          if (urlBackend !== '') {
-            this.form.customBackend = urlBackend
-          }
         } catch (e) {
           console.error('解析本地配置失败，已恢复默认值', e)
           window.localStorage.removeItem('subconverter_form_config')
         }
+      }
+
+      const urlBackend = normalizeBackendUrl(this.getUrlParam('backend'))
+      if (urlBackend !== '') {
+        this.form.customBackend = urlBackend
+      } else {
+        this.form.customBackend = normalizeBackendUrl(this.form.customBackend)
       }
     }
   }
