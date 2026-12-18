@@ -218,6 +218,31 @@
                 </el-button>
               </el-form-item>
               <el-form-item label-width="0px" style="text-align: center">
+                <div class="action-btn-group">
+                  <el-button
+                    style="width: 150px"
+                    type="success"
+                    icon="el-icon-s-promotion"
+                    @click="importToClient"
+                    :disabled="!clientImportInfo.supported"
+                    :title="
+                      clientImportInfo.supported
+                        ? '优先使用已生成的短链接一键导入'
+                        : '请先生成订阅链接，或当前客户端类型不支持一键导入'
+                    "
+                    >{{ clientImportInfo.supported ? '导入 ' + clientImportInfo.label : '一键导入客户端' }}
+                  </el-button>
+                  <el-button
+                    style="width: 120px"
+                    type="warning"
+                    icon="el-icon-picture-outline"
+                    @click="openQrDialog"
+                    :disabled="!activeSubUrl"
+                    >订阅二维码
+                  </el-button>
+                </div>
+              </el-form-item>
+              <el-form-item label-width="0px" style="text-align: center">
                 <el-button
                   style="width: 120px"
                   type="primary"
@@ -240,11 +265,15 @@
               </el-form-item>
               <el-form-item label-width="0px" style="text-align: center">
                 <el-button
+                  v-if="hasVideoTutorial"
                   style="width: 250px"
                   type="success"
                   icon="el-icon-video-play"
                   @click="centerDialogVisible = true"
-                  >视频教程
+                  >教程与工具
+                </el-button>
+                <el-button v-else style="width: 250px" type="warning" icon="el-icon-download" @click="toolsDown"
+                  >代理工具集合
                 </el-button>
               </el-form-item>
             </el-form>
@@ -260,7 +289,7 @@
       top="30vh"
       center
     >
-      <div label-width="0px" style="text-align: center">
+      <div v-if="basicVideo" label-width="0px" style="text-align: center; margin-bottom: 2vh">
         <el-button
           style="width: 200px"
           type="primary"
@@ -272,7 +301,7 @@
           >基础视频教程
         </el-button>
       </div>
-      <div label-width="0px" style="text-align: center; margin: 3vh 0 2vh">
+      <div v-if="advancedVideo" label-width="0px" style="text-align: center; margin: 2vh 0">
         <el-button
           style="width: 200px"
           type="danger"
@@ -284,7 +313,7 @@
           >进阶视频教程
         </el-button>
       </div>
-      <div label-width="0px" style="text-align: center; margin: 3vh 0 2vh">
+      <div label-width="0px" style="text-align: center; margin: 2vh 0">
         <el-button style="width: 200px" type="warning" icon="el-icon-download" @click="toolsDown"
           >代理工具集合
         </el-button>
@@ -327,7 +356,7 @@
             </el-button>
           </div>
         </el-tab-pane>
-        <el-tab-pane label="JS排序节点" name="second">
+        <el-tab-pane v-if="enableJsScript" label="JS排序节点" name="second">
           <el-link type="success" :href="scriptConfig" style="margin-bottom: 15px" target="_blank" icon="el-icon-info">
             参考案例
           </el-link>
@@ -357,7 +386,7 @@
             </el-button>
           </div>
         </el-tab-pane>
-        <el-tab-pane label="JS筛选节点" name="third">
+        <el-tab-pane v-if="enableJsScript" label="JS筛选节点" name="third">
           <el-link type="warning" :href="filterConfig" style="margin-bottom: 15px" target="_blank" icon="el-icon-info">
             参考案例
           </el-link>
@@ -420,17 +449,41 @@
         <el-button type="primary" @click="confirmLoadConfig" :disabled="loadConfig.length === 0">确 定 </el-button>
       </div>
     </el-dialog>
+    <el-dialog title="订阅二维码" :visible.sync="dialogQrVisible" width="90%" center custom-class="qrcode-dialog">
+      <div class="qrcode-wrapper">
+        <div v-if="hasValidShortUrl && customSubUrl" class="qrcode-switch">
+          <el-button size="mini" :type="qrSourceMode === 'short' ? 'primary' : ''" @click="switchQrMode('short')"
+            >短链接（推荐）</el-button
+          >
+          <el-button size="mini" :type="qrSourceMode === 'long' ? 'primary' : ''" @click="switchQrMode('long')"
+            >完整订阅链接</el-button
+          >
+        </div>
+        <img v-if="qrCodeDataUrl" :src="qrCodeDataUrl" alt="订阅二维码" class="qrcode-image" />
+        <p v-if="qrError" class="qrcode-error">{{ qrError }}</p>
+        <p class="qrcode-tip">手机客户端扫描即可导入（二维码完全在本地浏览器生成）</p>
+        <p v-if="qrTargetUrl" class="qrcode-url-preview">{{ qrTargetUrl }}</p>
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="copyQrUrl" :disabled="!qrTargetUrl">复制当前链接</el-button>
+        <el-button @click="dialogQrVisible = false">关 闭</el-button>
+      </div>
+    </el-dialog>
     <Announcement />
   </div>
 </template>
 <script>
+import QRCode from 'qrcode'
 import Announcement from '@/components/Announcement.vue'
 import { options } from '@/config/options'
 import {
+  advancedVideo,
+  basicVideo,
   configScriptBackend,
   configUploadBackend,
   defaultBackend,
   downld,
+  enableJsScript,
   filterConfigSample,
   project,
   remoteConfigSample,
@@ -438,12 +491,15 @@ import {
   shortUrlBackend
 } from '@/config/env'
 import {
+  buildClientImportUrl,
   buildSubPostData,
   buildSubUrl,
   createDefaultForm,
   isDirectSubUrl,
+  isValidHttpUrl,
   normalizeBackendUrl,
-  parseSubUrl
+  parseSubUrl,
+  resolveActiveSubUrl
 } from '@/utils/subconverter'
 export default {
   components: {
@@ -462,6 +518,10 @@ export default {
       customSubUrl: '',
       customShortSubUrl: '',
       dialogUploadConfigVisible: false,
+      dialogQrVisible: false,
+      qrSourceMode: 'short',
+      qrCodeDataUrl: '',
+      qrError: '',
       loadConfig: '',
       dialogLoadConfigVisible: false,
       uploadFilter: '',
@@ -469,7 +529,29 @@ export default {
       uploadConfig: '',
       filterConfig: filterConfigSample,
       scriptConfig: scriptConfigSample,
-      sampleConfig: remoteConfigSample
+      sampleConfig: remoteConfigSample,
+      basicVideo,
+      advancedVideo,
+      enableJsScript
+    }
+  },
+  computed: {
+    hasValidShortUrl() {
+      return isValidHttpUrl(this.customShortSubUrl)
+    },
+    activeSubUrl() {
+      return resolveActiveSubUrl(this.customSubUrl, this.customShortSubUrl, { preferShort: true })
+    },
+    qrTargetUrl() {
+      return resolveActiveSubUrl(this.customSubUrl, this.customShortSubUrl, {
+        preferShort: this.qrSourceMode === 'short'
+      })
+    },
+    clientImportInfo() {
+      return buildClientImportUrl(this.form.clientType, this.activeSubUrl, { name: this.form.filename })
+    },
+    hasVideoTutorial() {
+      return Boolean(this.basicVideo || this.advancedVideo)
     }
   },
   watch: {
@@ -605,6 +687,62 @@ export default {
       this.customSubUrl = result.url
       this.$copyText(this.customSubUrl)
       this.$message.success('定制订阅已复制到剪贴板')
+    },
+    async generateQrCode() {
+      const targetUrl = this.qrTargetUrl
+      if (!targetUrl) {
+        this.qrCodeDataUrl = ''
+        this.qrError = '请先生成订阅链接'
+        return
+      }
+      this.qrError = ''
+      try {
+        const svg = await QRCode.toString(targetUrl, {
+          type: 'svg',
+          margin: 2,
+          width: 240,
+          errorCorrectionLevel: targetUrl.length > 300 ? 'L' : 'M',
+          color: {
+            dark: '#000000',
+            light: '#ffffff'
+          }
+        })
+        this.qrCodeDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+      } catch (error) {
+        console.error('生成二维码失败', error)
+        this.qrCodeDataUrl = ''
+        this.qrError = '二维码生成失败，订阅链接可能过长，建议先生成短链接后再扫码'
+      }
+    },
+    async openQrDialog() {
+      if (!this.activeSubUrl) {
+        this.$message.warning('请先生成订阅链接')
+        return
+      }
+      this.qrSourceMode = this.hasValidShortUrl ? 'short' : 'long'
+      this.dialogQrVisible = true
+      await this.generateQrCode()
+    },
+    async switchQrMode(mode) {
+      this.qrSourceMode = mode
+      await this.generateQrCode()
+    },
+    copyQrUrl() {
+      if (!this.qrTargetUrl) {
+        return
+      }
+      this.$copyText(this.qrTargetUrl)
+      this.$message.success('订阅链接已复制到剪贴板')
+    },
+    importToClient() {
+      if (!this.clientImportInfo.supported) {
+        this.$message.warning('请先生成订阅链接，或当前客户端类型暂不支持一键导入')
+        return
+      }
+      window.location.href = this.clientImportInfo.url
+      this.$message.success(
+        `已尝试唤起 ${this.clientImportInfo.label} 导入订阅（若未自动跳转，请确认已安装对应客户端或改用复制/扫码导入）`
+      )
     },
     makeShortUrl() {
       let duan = this.form.shortType === '' ? shortUrlBackend : this.form.shortType

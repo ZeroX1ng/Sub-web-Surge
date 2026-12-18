@@ -1,33 +1,31 @@
 // 订阅转换工具的静态选项配置（自 Subconverter.vue 抽离，便于维护与单元测试）
 export const options = {
   clientTypes: {
-    Clash: 'clash',
-    ShadowRocket: 'shadowrocket',
-    'Surge4/5': 'surge&ver=4',
+    'Clash / Mihomo': 'clash',
+    'Surge 4/5': 'surge&ver=4',
     'Sing-Box': 'singbox',
+    Shadowrocket: 'shadowrocket',
+    Loon: 'loon',
+    'Quantumult X': 'quanx',
+    Surfboard: 'surfboard',
+    '混合订阅（mixed）': 'mixed',
     V2Ray: 'v2ray',
     Trojan: 'trojan',
-    ShadowsocksR: 'ssr',
-    '混合订阅（mixed）': 'mixed',
-    Surfboard: 'surfboard',
+    自动判断客户端: 'auto',
+    'Surge 3': 'surge&ver=3',
+    'Surge 2': 'surge&ver=2',
     Quantumult: 'quan',
-    'Quantumult X': 'quanx',
-    Loon: 'loon',
-    Mellow: 'mellow',
-    Surge3: 'surge&ver=3',
-    Surge2: 'surge&ver=2',
-    ClashR: 'clashr',
     'Shadowsocks(SIP002)': 'ss',
     'Shadowsocks Android(SIP008)': 'sssub',
     ShadowsocksD: 'ssd',
-    自动判断客户端: 'auto'
+    ShadowsocksR: 'ssr',
+    ClashR: 'clashr',
+    Mellow: 'mellow'
   },
   shortTypes: {
     'v1.mk': 'https://v1.mk/short',
     'd1.mk': 'https://d1.mk/short',
-    'dlj.tf': 'https://dlj.tf/short',
-    'suo.yt': 'https://suo.yt/short',
-    'sub.cm': 'https://sub.cm/short'
+    'suo.yt': 'https://suo.yt/short'
   },
   customBackend: {
     '肥羊增强型后端【vless reality+anytls】': 'https://api.v1.mk',
@@ -35,46 +33,62 @@ export const options = {
   },
   remoteConfig: [
     {
-      label: '通用',
+      label: '推荐配置（2026 活跃维护 / 含 AI 分流）',
       options: [
         {
-          label: '默认',
+          label: 'ACL4SSR 全分组无测速（默认推荐，含 AI）',
           value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_NoAuto.ini'
         },
         {
-          label: '默认（自动测速）',
+          label: 'ACL4SSR 全分组去广告（自动测速，含 AI）',
           value:
             'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_AdblockPlus.ini'
         },
         {
-          label: '默认（索尼电视专用）',
-          value: 'https://raw.githubusercontent.com/youshandefeiyang/webcdn/main/SONY.ini'
+          label: 'ACL4SSR 精简 AI 专用版',
+          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Mini_Ai.ini'
         },
         {
-          label: '默认（附带用于 Clash 的 AdGuard DNS）',
-          value:
-            'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/default_with_clash_adg.yml'
+          label: 'ACL4SSR Mannix 全分组增强版（含 AI / 智能国旗）',
+          value: 'https://raw.githubusercontent.com/zsokami/ACL4SSR/main/ACL4SSR_Online_Full_Mannix.ini'
         },
         {
-          label: 'ACL_全分组 Dream修改版',
-          value: 'https://raw.githubusercontent.com/WC-Dream/ACL4SSR/WD/Clash/config/ACL4SSR_Online_Full_Dream.ini'
+          label: 'ACL4SSR Mannix 全分组无 DNS 泄漏版',
+          value: 'https://raw.githubusercontent.com/zsokami/ACL4SSR/main/ACL4SSR_Online_Full_Mannix_No_DNS_Leak.ini'
         },
         {
-          label: 'ACL_精简分组 Dream修改版',
-          value: 'https://raw.githubusercontent.com/WC-Dream/ACL4SSR/WD/Clash/config/ACL4SSR_Mini_Dream.ini'
+          label: 'ACL4SSR Mannix 精简无 DNS 泄漏版',
+          value: 'https://raw.githubusercontent.com/zsokami/ACL4SSR/main/ACL4SSR_Online_Mannix_No_DNS_Leak.ini'
         },
         {
-          label: 'emby-TikTok-流媒体分组-去广告加强版',
-          value: 'https://raw.githubusercontent.com/justdoiting/ClashRule/main/GeneralClashRule.ini'
-        },
-        {
-          label: '流媒体通用分组',
+          label: '流媒体与 AI 通用分组（cutethotw）',
           value: 'https://raw.githubusercontent.com/cutethotw/ClashRule/main/GeneralClashRule.ini'
+        },
+        {
+          label: 'ACL4SSR 全分组多模式增强（mphin）',
+          value: 'https://raw.githubusercontent.com/mphin/proxy_tools/main/config/ACL4SSR_Online_Full_MultiMode_777.ini'
+        },
+        {
+          label: 'ACL4SSR 全分组多模式 CF 优化版（cmliu）',
+          value:
+            'https://raw.githubusercontent.com/cmliu/ACL4SSR/main/Clash/config/ACL4SSR_Online_Full_MultiMode_CF.ini'
+        },
+        {
+          label: 'ZJU-Rule 全分组规则（含 AI）',
+          value: 'https://raw.githubusercontent.com/SubConv/ZJU-Rule/main/Clash/config/ZJU.ini'
+        },
+        {
+          label: 'LM-Firefly AIO 全分组（含 AI）',
+          value: 'https://raw.githubusercontent.com/LM-Firefly/Rules/master/Subconverter-base/AIO.ini'
+        },
+        {
+          label: 'LM-Firefly AIO 无拦截版（含 AI）',
+          value: 'https://raw.githubusercontent.com/LM-Firefly/Rules/master/Subconverter-base/AIO-NoReject.ini'
         }
       ]
     },
     {
-      label: 'ACL规则',
+      label: 'ACL4SSR 官方规则全集',
       options: [
         {
           label: 'ACL_默认版',
@@ -89,7 +103,7 @@ export const options = {
           value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_AdblockPlus.ini'
         },
         {
-          label: 'ACL_多国家版',
+          label: 'ACL_多国家版（含 AI）',
           value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_MultiCountry.ini'
         },
         {
@@ -97,29 +111,12 @@ export const options = {
           value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_NoReject.ini'
         },
         {
-          label: 'ACL_无测速精简版',
-          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Mini_NoAuto.ini'
-        },
-        {
-          label: 'ACL_全分组版',
-          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full.ini'
-        },
-        {
-          label: 'ACL_全分组谷歌版',
-          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_Google.ini'
-        },
-        {
-          label: 'ACL_全分组多模式版',
-          value:
-            'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_MultiMode.ini'
-        },
-        {
-          label: 'ACL_全分组奈飞版',
-          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_Netflix.ini'
-        },
-        {
           label: 'ACL_精简版',
           value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Mini.ini'
+        },
+        {
+          label: 'ACL_无测速精简版',
+          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Mini_NoAuto.ini'
         },
         {
           label: 'ACL_去广告精简版',
@@ -140,296 +137,88 @@ export const options = {
           label: 'ACL_多模式精简版',
           value:
             'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Mini_MultiMode.ini'
+        },
+        {
+          label: 'ACL_全分组版（含 AI）',
+          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full.ini'
+        },
+        {
+          label: 'ACL_全分组谷歌版（含 AI）',
+          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_Google.ini'
+        },
+        {
+          label: 'ACL_全分组多模式版（含 AI）',
+          value:
+            'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_MultiMode.ini'
+        },
+        {
+          label: 'ACL_全分组奈飞版（含 AI）',
+          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_Netflix.ini'
+        },
+        {
+          label: 'ACL_回国专用版（BackCN）',
+          value: 'https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_BackCN.ini'
         }
       ]
     },
     {
-      label: '全网搜集规则',
+      label: 'Mihomo / OpenClash 专用（需 SubConverter-Extended）',
       options: [
         {
-          label: '常规规则',
+          label: 'Aethersailor 标准版（自动测速 / 含 AI）',
+          value: 'https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/cfg/Custom_Clash.ini'
+        },
+        {
+          label: 'Aethersailor 全分组版（含 AI）',
+          value: 'https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/cfg/Custom_Clash_Full.ini'
+        },
+        {
+          label: 'Aethersailor 精简版（Lite）',
+          value: 'https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/cfg/Custom_Clash_Lite.ini'
+        },
+        {
+          label: 'Aethersailor 极简 GFW 版',
+          value: 'https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/cfg/Custom_Clash_GFW.ini'
+        },
+        {
+          label: 'Aethersailor 故障转移版（Fallback）',
+          value:
+            'https://raw.githubusercontent.com/Aethersailor/Custom_OpenClash_Rules/main/cfg/Custom_Clash_Fallback.ini'
+        }
+      ]
+    },
+    {
+      label: '其他精选与专用规则',
+      options: [
+        {
+          label: 'ACL_全分组 Dream 修改版',
+          value: 'https://raw.githubusercontent.com/WC-Dream/ACL4SSR/WD/Clash/config/ACL4SSR_Online_Full_Dream.ini'
+        },
+        {
+          label: 'ACL_精简分组 Dream 修改版',
+          value: 'https://raw.githubusercontent.com/WC-Dream/ACL4SSR/WD/Clash/config/ACL4SSR_Mini_Dream.ini'
+        },
+        {
+          label: '梅林 / 通用综合规则（ZHANG，含 AI）',
           value: 'https://raw.githubusercontent.com/flyhigherpi/merlinclash_clash_related/master/Rule_config/ZHANG.ini'
         },
         {
-          label: '酷酷自用',
-          value: 'https://raw.githubusercontent.com/xiaoshenxian233/cool/rule/complex.ini'
+          label: '索尼电视专用（肥羊）',
+          value: 'https://raw.githubusercontent.com/youshandefeiyang/webcdn/main/SONY.ini'
         },
         {
-          label: 'PharosPro无测速',
-          value: 'https://subweb.s3.fr-par.scw.cloud/RemoteConfig/special/phaors.ini'
-        },
-        {
-          label: '分区域故障转移',
+          label: '默认（附带 Clash AdGuard DNS）',
           value:
-            'https://raw.githubusercontent.com/flyhigherpi/merlinclash_clash_related/master/Rule_config/ZHANG_Area_Fallback.ini'
-        },
-        {
-          label: '分区域自动测速',
-          value:
-            'https://raw.githubusercontent.com/flyhigherpi/merlinclash_clash_related/master/Rule_config/ZHANG_Area_Urltest.ini'
-        },
-        {
-          label: '分区域无自动测速',
-          value:
-            'https://raw.githubusercontent.com/flyhigherpi/merlinclash_clash_related/master/Rule_config/ZHANG_Area_NoAuto.ini'
-        },
-        {
-          label: 'OoHHHHHHH',
-          value: 'https://raw.githubusercontent.com/OoHHHHHHH/ini/master/config.ini'
-        },
-        {
-          label: 'CFW-TAP',
-          value: 'https://raw.githubusercontent.com/OoHHHHHHH/ini/master/cfw-tap.ini'
-        },
-        {
-          label: 'lhl77全分组（定期更新）',
-          value: 'https://raw.githubusercontent.com/lhl77/sub-ini/main/tsutsu-full.ini'
-        },
-        {
-          label: 'lhl77简易版（定期更新）',
-          value: 'https://raw.githubusercontent.com/lhl77/sub-ini/main/tsutsu-mini-gfw.ini'
+            'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/default_with_clash_adg.yml'
         },
         {
           label: 'ConnersHua 神机规则 Outbound',
           value: 'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/connershua_new.ini'
         },
         {
-          label: 'ConnersHua 神机规则 Inbound 回国专用',
+          label: 'ConnersHua 神机规则 Inbound（回国专用）',
           value:
             'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/connershua_backtocn.ini'
-        },
-        {
-          label: 'lhie1 洞主规则（使用 Clash 分组规则）',
-          value: 'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/lhie1_clash.ini'
-        },
-        {
-          label: 'lhie1 洞主规则完整版',
-          value: 'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/lhie1_dler.ini'
-        },
-        {
-          label: 'eHpo1 规则',
-          value: 'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/ehpo1_main.ini'
-        },
-        {
-          label: '多策略组默认白名单模式',
-          value: 'https://raw.nameless13.com/api/public/dl/ROzQqi2S/white.ini'
-        },
-        {
-          label: '多策略组可以有效减少审计触发',
-          value: 'https://raw.nameless13.com/api/public/dl/ptLeiO3S/mayinggfw.ini'
-        },
-        {
-          label: '精简策略默认白名单',
-          value: 'https://raw.nameless13.com/api/public/dl/FWSh3dXz/easy3.ini'
-        },
-        {
-          label: '多策略增加SMTP策略',
-          value: 'https://raw.nameless13.com/api/public/dl/L_-vxO7I/youtube.ini'
-        },
-        {
-          label: '无策略入门推荐',
-          value: 'https://raw.nameless13.com/api/public/dl/zKF9vFbb/easy.ini'
-        },
-        {
-          label: '无策略入门推荐国家分组',
-          value: 'https://raw.nameless13.com/api/public/dl/E69bzCaE/easy2.ini'
-        },
-        {
-          label: '无策略仅IPIP CN + Final',
-          value: 'https://raw.nameless13.com/api/public/dl/XHr0miMg/ipip.ini'
-        },
-        {
-          label: '无策略魅影vip分组',
-          value: 'https://raw.nameless13.com/api/public/dl/BBnfb5lD/MAYINGVIP.ini'
-        },
-        {
-          label: '品云专属配置（仅香港区域分组）',
-          value: 'https://raw.githubusercontent.com/Mazeorz/airports/master/Clash/Examine.ini'
-        },
-        {
-          label: '品云专属配置（全地域分组）',
-          value: 'https://raw.githubusercontent.com/Mazeorz/airports/master/Clash/Examine_Full.ini'
-        },
-        {
-          label: 'nzw9314 规则',
-          value: 'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/nzw9314_custom.ini'
-        },
-        {
-          label: 'maicoo-l 规则',
-          value: 'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/maicoo-l_custom.ini'
-        },
-        {
-          label: 'DlerCloud Platinum 李哥定制规则',
-          value:
-            'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/dlercloud_lige_platinum.ini'
-        },
-        {
-          label: 'DlerCloud Gold 李哥定制规则',
-          value:
-            'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/dlercloud_lige_gold.ini'
-        },
-        {
-          label: 'DlerCloud Silver 李哥定制规则',
-          value:
-            'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/dlercloud_lige_silver.ini'
-        },
-        {
-          label: 'ProxyStorage自用',
-          value: 'https://unpkg.com/proxy-script/config/Clash/clash.ini'
-        },
-        {
-          label: 'ShellClash修改版规则 (by UlinoyaPed)',
-          value: 'https://github.com/UlinoyaPed/ShellClash/raw/master/rules/ShellClash.ini'
-        }
-      ]
-    },
-    {
-      label: '各大机场规则',
-      options: [
-        {
-          label: 'EXFLUX',
-          value: 'https://gist.github.com/jklolixxs/16964c46bad1821c70fa97109fd6faa2/raw/EXFLUX.ini'
-        },
-        {
-          label: 'NaNoport',
-          value: 'https://gist.github.com/jklolixxs/32d4e9a1a5d18a92beccf3be434f7966/raw/NaNoport.ini'
-        },
-        {
-          label: 'CordCloud',
-          value: 'https://gist.github.com/jklolixxs/dfbe0cf71ffc547557395c772836d9a8/raw/CordCloud.ini'
-        },
-        {
-          label: 'BigAirport',
-          value: 'https://gist.github.com/jklolixxs/e2b0105c8be6023f3941816509a4c453/raw/BigAirport.ini'
-        },
-        {
-          label: '跑路云',
-          value: 'https://gist.github.com/jklolixxs/9f6989137a2cfcc138c6da4bd4e4cbfc/raw/PaoLuCloud.ini'
-        },
-        {
-          label: 'WaveCloud',
-          value: 'https://gist.github.com/jklolixxs/fccb74b6c0018b3ad7b9ed6d327035b3/raw/WaveCloud.ini'
-        },
-        {
-          label: '几鸡',
-          value: 'https://gist.github.com/jklolixxs/bfd5061dceeef85e84401482f5c92e42/raw/JiJi.ini'
-        },
-        {
-          label: '四季加速',
-          value: 'https://gist.github.com/jklolixxs/6ff6e7658033e9b535e24ade072cf374/raw/SJ.ini'
-        },
-        {
-          label: 'ImmTelecom',
-          value: 'https://gist.github.com/jklolixxs/24f4f58bb646ee2c625803eb916fe36d/raw/ImmTelecom.ini'
-        },
-        {
-          label: 'AmyTelecom',
-          value: 'https://gist.github.com/jklolixxs/b53d315cd1cede23af83322c26ce34ec/raw/AmyTelecom.ini'
-        },
-        {
-          label: 'LinkCube',
-          value: 'https://subweb.s3.fr-par.scw.cloud/RemoteConfig/customized/convenience.ini'
-        },
-        {
-          label: 'Miaona',
-          value: 'https://gist.github.com/jklolixxs/ff8ddbf2526cafa568d064006a7008e7/raw/Miaona.ini'
-        },
-        {
-          label: 'Foo&Friends',
-          value: 'https://gist.github.com/jklolixxs/df8fda1aa225db44e70c8ac0978a3da4/raw/Foo&Friends.ini'
-        },
-        {
-          label: 'ABCloud',
-          value: 'https://gist.github.com/jklolixxs/b1f91606165b1df82e5481b08fd02e00/raw/ABCloud.ini'
-        },
-        {
-          label: '咸鱼',
-          value:
-            'https://raw.githubusercontent.com/SleepyHeeead/subconverter-config/master/remote-config/customized/xianyu.ini'
-        },
-        {
-          label: '便利店',
-          value: 'https://subweb.oss-cn-hongkong.aliyuncs.com/RemoteConfig/customized/convenience.ini'
-        },
-        {
-          label: 'CNIX',
-          value: 'https://raw.githubusercontent.com/Mazeorz/airports/master/Clash/SSRcloud.ini'
-        },
-        {
-          label: 'Nirvana',
-          value: 'https://raw.githubusercontent.com/Mazetsz/ACL4SSR/master/Clash/config/V2rayPro.ini'
-        },
-        {
-          label: 'V2Pro',
-          value: 'https://raw.githubusercontent.com/Mazeorz/airports/master/Clash/V2Pro.ini'
-        },
-        {
-          label: '史迪仔-自动测速',
-          value: 'https://raw.githubusercontent.com/Mazeorz/airports/master/Clash/Stitch.ini'
-        },
-        {
-          label: '史迪仔-负载均衡',
-          value: 'https://raw.githubusercontent.com/Mazeorz/airports/master/Clash/Stitch-Balance.ini'
-        },
-        {
-          label: 'Maying',
-          value:
-            'https://raw.githubusercontent.com/SleepyHeeead/subconverter-config/master/remote-config/customized/maying.ini'
-        },
-        {
-          label: 'Ytoo',
-          value: 'https://subweb.s3.fr-par.scw.cloud/RemoteConfig/customized/ytoo.ini'
-        },
-        {
-          label: 'w8ves',
-          value: 'https://raw.nameless13.com/api/public/dl/M-We_Fn7/w8ves.ini'
-        },
-        {
-          label: 'NyanCAT',
-          value:
-            'https://raw.githubusercontent.com/SleepyHeeead/subconverter-config/master/remote-config/customized/nyancat.ini'
-        },
-        {
-          label: 'Nexitally',
-          value: 'https://subweb.s3.fr-par.scw.cloud/RemoteConfig/customized/nexitally.ini'
-        },
-        {
-          label: 'SoCloud',
-          value:
-            'https://raw.githubusercontent.com/SleepyHeeead/subconverter-config/master/remote-config/customized/socloud.ini'
-        },
-        {
-          label: 'ARK',
-          value:
-            'https://raw.githubusercontent.com/SleepyHeeead/subconverter-config/master/remote-config/customized/ark.ini'
-        },
-        {
-          label: 'N3RO',
-          value: 'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/n3ro_optimized.ini'
-        },
-        {
-          label: 'Scholar',
-          value:
-            'https://gist.githubusercontent.com/tindy2013/1fa08640a9088ac8652dbd40c5d2715b/raw/scholar_optimized.ini'
-        },
-        {
-          label: 'Flowercloud',
-          value: 'https://subweb.s3.fr-par.scw.cloud/RemoteConfig/customized/flower.ini'
-        }
-      ]
-    },
-    {
-      label: '特殊',
-      options: [
-        {
-          label: 'NeteaseUnblock',
-          value:
-            'https://raw.githubusercontent.com/SleepyHeeead/subconverter-config/master/remote-config/special/netease.ini'
-        },
-        {
-          label: 'Basic',
-          value:
-            'https://raw.githubusercontent.com/SleepyHeeead/subconverter-config/master/remote-config/special/basic.ini'
         }
       ]
     }

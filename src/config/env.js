@@ -17,3 +17,9 @@ export const configUploadBackend = process.env.VUE_APP_CONFIG_UPLOAD_BACKEND + '
 
 // 下载页为本站静态页面，使用相对路径即可（避免硬编码 http/https）
 export const downld = '/download.html'
+
+export const basicVideo = process.env.VUE_APP_BASIC_VIDEO || ''
+
+export const advancedVideo = process.env.VUE_APP_ADVANCED_VIDEO || ''
+
+export const enableJsScript = process.env.VUE_APP_ENABLE_JS_SCRIPT === 'true'

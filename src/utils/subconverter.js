@@ -328,3 +328,143 @@ export function buildSubPostData(form) {
   data.append('diyua', encodeURIComponent(String(form.diyua ?? '')))
   return data
 }
+
+/**
+ * 校验输入是否为合法的 HTTP/HTTPS 链接
+ * @param {string} rawUrl
+ * @returns {boolean}
+ */
+export function isValidHttpUrl(rawUrl) {
+  const str = String(rawUrl || '').trim()
+  if (!str) {
+    return false
+  }
+  try {
+    const parsed = new URL(str)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch (e) {
+    return false
+  }
+}
+
+/**
+ * 解析当前生效的订阅链接（存在合法短链且 preferShort 为真时优先返回短链）
+ * @param {string} customSubUrl
+ * @param {string} customShortSubUrl
+ * @param {Object} [opts]
+ * @param {boolean} [opts.preferShort=true]
+ * @returns {string}
+ */
+export function resolveActiveSubUrl(customSubUrl, customShortSubUrl, { preferShort = true } = {}) {
+  if (preferShort && isValidHttpUrl(customShortSubUrl)) {
+    return String(customShortSubUrl).trim()
+  }
+  return String(customSubUrl || '').trim()
+}
+
+/**
+ * 将 UTF-8 字符串编码为 URL-safe Base64（兼容 Shadowrocket 订阅导入协议）
+ * @param {string} text
+ * @returns {string}
+ */
+export function encodeUrlSafeBase64(text) {
+  const str = String(text ?? '')
+  let base64 = ''
+  if (typeof window !== 'undefined' && typeof window.btoa === 'function') {
+    if (typeof TextEncoder !== 'undefined') {
+      const bytes = new TextEncoder().encode(str)
+      let binary = ''
+      for (let i = 0; i < bytes.length; i += 1) {
+        binary += String.fromCharCode(bytes[i])
+      }
+      base64 = window.btoa(binary)
+    } else {
+      base64 = window.btoa(unescape(encodeURIComponent(str)))
+    }
+  } else if (typeof Buffer !== 'undefined') {
+    base64 = Buffer.from(str, 'utf8').toString('base64')
+  }
+  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+/**
+ * 根据客户端类型与订阅链接构造客户端一键导入 URL Scheme
+ * @param {string} clientType
+ * @param {string} subUrl
+ * @param {Object} [opts]
+ * @param {string} [opts.name]
+ * @returns {{supported: boolean, url: string, label: string}}
+ */
+export function buildClientImportUrl(clientType, subUrl, { name = '' } = {}) {
+  const type = String(clientType || '').trim()
+  if (!type || !isValidHttpUrl(subUrl)) {
+    return { supported: false, url: '', label: '' }
+  }
+  const cleanUrl = String(subUrl).trim()
+  const cleanName = String(name || '').trim()
+
+  if (type === 'clash' || type === 'clashr') {
+    return {
+      supported: true,
+      label: 'Clash / Mihomo',
+      url:
+        'clash://install-config?url=' +
+        encodeURIComponent(cleanUrl) +
+        (cleanName ? '&name=' + encodeURIComponent(cleanName) : '')
+    }
+  }
+  if (type.startsWith('surge')) {
+    return {
+      supported: true,
+      label: 'Surge',
+      url: 'surge:///install-config?url=' + encodeURIComponent(cleanUrl)
+    }
+  }
+  if (type === 'singbox') {
+    return {
+      supported: true,
+      label: 'Sing-Box',
+      url:
+        'sing-box://import-remote-profile?url=' +
+        encodeURIComponent(cleanUrl) +
+        '#' +
+        encodeURIComponent(cleanName || 'Sub-web-Surge')
+    }
+  }
+  if (type === 'shadowrocket') {
+    return {
+      supported: true,
+      label: 'Shadowrocket',
+      url:
+        'shadowrocket://add/sub://' +
+        encodeUrlSafeBase64(cleanUrl) +
+        (cleanName ? '?remark=' + encodeURIComponent(cleanName) : '')
+    }
+  }
+  if (type === 'loon') {
+    return {
+      supported: true,
+      label: 'Loon',
+      url: 'loon://import?sub=' + encodeURIComponent(cleanUrl)
+    }
+  }
+  if (type === 'surfboard') {
+    return {
+      supported: true,
+      label: 'Surfboard',
+      url: 'surfboard:///install-config?url=' + encodeURIComponent(cleanUrl)
+    }
+  }
+  if (type === 'quanx') {
+    const resourcePayload = {
+      server_remote: [`${cleanUrl}, tag=${cleanName || 'Sub-web-Surge'}`]
+    }
+    return {
+      supported: true,
+      label: 'Quantumult X',
+      url: 'quantumult-x:///add-resource?remote-resource=' + encodeURIComponent(JSON.stringify(resourcePayload))
+    }
+  }
+
+  return { supported: false, url: '', label: '' }
+}

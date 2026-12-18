@@ -55,3 +55,87 @@ body {
     animation: none;
   }
 }
+
+.action-btn-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.qrcode-dialog {
+  max-width: 420px;
+}
+
+.qrcode-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.qrcode-switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.qrcode-image {
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  padding: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+}
+
+.qrcode-tip {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  color: #606266;
+}
+
+.qrcode-url-preview {
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  font-family: Consolas, Menlo, Monaco, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #606266;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.qrcode-error {
+  margin: 12px 0;
+  font-size: 13px;
+  color: #f56c6c;
+}
+
+.dark-mode .qrcode-tip {
+  color: #c0c4cc;
+}
+
+.dark-mode .qrcode-url-preview {
+  color: #dcdfe6;
+  background-color: #1f1f1f;
+}
+
+.dark-mode .qrcode-dialog .dialog-footer .el-button:not(.el-button--primary) {
+  color: #ffffff !important;
+  border-color: #666666 !important;
+  background: transparent !important;
+}
+
+.dark-mode .qrcode-dialog .dialog-footer .el-button:not(.el-button--primary):hover,
+.dark-mode .qrcode-dialog .dialog-footer .el-button:not(.el-button--primary):focus {
+  background: #303133 !important;
+  border-color: #909399 !important;
+}
